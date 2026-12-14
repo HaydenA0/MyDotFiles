@@ -16,7 +16,6 @@ return {
 		local to_install = { "lua_ls", "clangd", "pyright", "gopls", "rust_analyzer", "gdscript" }
 		local keymap = vim.keymap.set
 
-		keymap({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, { desc = "LSP Code Action" })
 
 		vim.api.nvim_create_autocmd("LspAttach", {
 			callback = function(args)
