@@ -39,7 +39,6 @@ exec wl-paste --watch cliphist store
 # You can get the names of your outputs by running: swaymsg -t get_outputs
 
 ### Idle configuration
-#
 # Example configuration:
 #
 # exec swayidle -w \
@@ -245,14 +244,21 @@ bindsym $mod+r mode "resize"
 
 ### Window Customization (Title bars and borders)
 # Configure a custom font for the title bars (optional)
-font pango:Iosevka ExtraBold 14
+font pango:Inter Bold 12
 
 # Change the title bar colors (swapping the default blue for dark gray)
-# class                 border  backgr. text    indicator child_border
-client.focused          #000000 #bbbbbb #333333 #222233   #222233
-client.focused_inactive #000000 #000000 #bbbbbb #222233   #222233
-client.unfocused        #000000 #000000 #bbbbbb #222233   #222233
-client.urgent           #000000 #000000 #bbbbbb #222233   #222233
+# --- Minimalist Titlebar Formatting ---
+font pango:Inter 9
+title_align center
+titlebar_padding 10 4
+titlebar_border_thickness 0
+
+# --- Monochrome B&W Theme ---
+# class                 border    backgr.   text      indicator child_border
+client.focused          #ffffff   #222222   #ffffff   #ffffff   #ffffff
+client.focused_inactive #333333   #0a0a0a   #666666   #0a0a0a   #333333
+client.unfocused        #222222   #000000   #444444   #000000   #222222
+client.urgent           #888888   #ffffff   #000000   #ffffff   #ffffff
 default_border normal 0
 
 
@@ -262,4 +268,12 @@ include /etc/sway/config.d/*
 
 gaps outer 0
 
+
+blur enable
+corner_radius 20
+
+# anaslauncher (al): blur what's behind the launcher box
+layer_effects "anaslauncher" "blur enable; blur_ignore_transparent enable; corner_radius 12"
+
+seat * xcursor_theme Bibata-Modern-Classic 24
 
