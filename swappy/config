@@ -1,0 +1,5 @@
+[Default]
+# Staging dir: screenshot.sh picks the file up from here and asks where to save it
+save_dir=$XDG_RUNTIME_DIR/swappy
+save_filename_format=screenshot-%Y%m%d-%H%M%S.png
+early_exit=true
