@@ -27,6 +27,12 @@ end
 -- Small status box in the bottom-right corner
 local status = { win = nil, buf = nil, timer = nil, explain = nil, sel_end = nil }
 local review = {} -- proposed-diff buffer -> review state
+
+-- Temporary trace of the task/review flow, to find why the end-of-task review doesn't open
+local log_path = vim.fn.stdpath("state") .. "/claude-review.log"
+local function dbg(msg)
+	pcall(vim.fn.writefile, { os.date("%H:%M:%S ") .. msg }, log_path, "a")
+end
 local spinner = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
 
 local function status_close()
@@ -180,6 +186,7 @@ end
 local batch_review -- defined with the review code below
 
 function _G.ClaudeStatus(state, transcript)
+	dbg(("status %s (task active: %s)"):format(state, tostring(status.batch ~= nil)))
 	vim.schedule(function()
 		local forced = state == "input-now"
 		if forced then
@@ -364,6 +371,7 @@ end
 -- right, a snapshot from before the task on the left. Unaccepted hunks are put back.
 batch_review = function(snap)
 	local buf = snap.buf
+	dbg(("review start: %s, buffer valid %s"):format(snap.path, tostring(vim.api.nvim_buf_is_valid(buf))))
 	if not vim.api.nvim_buf_is_valid(buf) then
 		return
 	end
@@ -371,6 +379,12 @@ batch_review = function(snap)
 		vim.cmd("checktime")
 	end)
 	local p = buf_lines(buf)
+	dbg(("review: %d lines before, %d now, buffer modified %s, same %s"):format(
+		#snap.lines,
+		#p,
+		tostring(vim.bo[buf].modified),
+		tostring(vim.deep_equal(p, snap.lines))
+	))
 	if vim.deep_equal(p, snap.lines) then
 		status_show("✓ Claude done, no changes", "DiagnosticOk")
 		vim.defer_fn(status_close, 3000)
@@ -451,6 +465,7 @@ vim.api.nvim_create_autocmd("User", {
 			return
 		end
 		local pbuf = vim.api.nvim_win_get_buf(pwin)
+		dbg(("diff opened (task active: %s)"):format(tostring(status.batch ~= nil)))
 		if status.batch then
 			-- Task mode: let every edit through now, everything is reviewed once Claude is done
 			status.batch.quiet_until = vim.uv.now() + 1500
@@ -590,6 +605,7 @@ local function ask(prompt, opts)
 		local buf = vim.api.nvim_get_current_buf()
 		vim.cmd("silent! update")
 		status.batch = { buf = buf, path = vim.api.nvim_buf_get_name(buf), lines = buf_lines(buf) }
+		dbg(("task started on %s (%d lines)"):format(status.batch.path, #status.batch.lines))
 	end
 
 	local function warn(text)
