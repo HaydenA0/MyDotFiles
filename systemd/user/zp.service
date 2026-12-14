@@ -1,0 +1,12 @@
+[Unit]
+Description=ZP Server
+
+[Service]
+WorkingDirectory=/home/anasr/dev/projects/zp
+Environment=ZP_ADDR=127.0.0.1:61061
+ExecStart="/home/anasr/dev/projects/zp/target/release/zp"
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
