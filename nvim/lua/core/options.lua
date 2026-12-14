@@ -38,12 +38,21 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 vim.diagnostic.config({
-	virtual_text = false,
-	virtual_lines = true,
+	virtual_text = {
+		prefix = "■",
+		spacing = 2,
+		-- One line only: drop clangd's extra note lines
+		format = function(d)
+			return (d.message:gsub("\n.*", ""))
+		end,
+	},
+	virtual_lines = false,
 	severity_sort = true,
 	signs = false,
 	underline = false,
+	float = { border = "single" },
 })
+
 vim.lsp.inlay_hint.enable(true, { bufnr = 0 })
 
 vim.opt.ignorecase = true
