@@ -13,6 +13,29 @@ vim.opt.tabstop = 8
 vim.opt.softtabstop = 4
 vim.opt.shiftwidth = 4
 vim.opt.expandtab = true
+vim.opt.list = false
+
+-- Filetype plugins (go, etc.) switch to tabs; force spaces back after they run.
+-- Makefiles are skipped because make requires real tabs.
+vim.api.nvim_create_autocmd("FileType", {
+	callback = function(args)
+		if args.match == "make" then
+			return
+		end
+		vim.schedule(function()
+			if not vim.api.nvim_buf_is_valid(args.buf) then
+				return
+			end
+			vim.bo[args.buf].expandtab = true
+			vim.bo[args.buf].tabstop = 8
+			vim.bo[args.buf].softtabstop = 4
+			vim.bo[args.buf].shiftwidth = 4
+			for _, win in ipairs(vim.fn.win_findbuf(args.buf)) do
+				vim.wo[win].list = false
+			end
+		end)
+	end,
+})
 
 vim.diagnostic.config({
 	virtual_text = false,
