@@ -490,15 +490,75 @@ vim.api.nvim_create_autocmd("User", {
 	end,
 })
 
--- Fill the git commit message buffer from the staged diff
+-- Commit message from `mitt diff`, shown in an editable box:
+-- <CR> commits it with `mitt c`, y copies it, q closes. Claude never commits by itself.
+local max_diff = 60000
+
+local function commit_box(root, msg)
+	local buf = vim.api.nvim_create_buf(false, true)
+	vim.api.nvim_buf_set_lines(buf, 0, -1, false, msg)
+	vim.bo[buf].filetype = "gitcommit"
+	vim.bo[buf].bufhidden = "wipe"
+	local width = math.min(80, vim.o.columns - 6)
+	local win = vim.api.nvim_open_win(buf, true, {
+		relative = "editor",
+		width = width,
+		height = math.min(#msg + 1, 15),
+		row = math.floor(vim.o.lines * 0.3),
+		col = math.floor((vim.o.columns - width) / 2),
+		style = "minimal",
+		border = "single",
+		title = " <CR> mitt c · y copy · q close ",
+		title_pos = "center",
+	})
+	local text = function()
+		return vim.trim(table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n"))
+	end
+	local close = function()
+		if vim.api.nvim_win_is_valid(win) then
+			vim.api.nvim_win_close(win, true)
+		end
+	end
+	local map = function(lhs, fn)
+		vim.keymap.set("n", lhs, fn, { buffer = buf, nowait = true })
+	end
+	map("q", close)
+	map("y", function()
+		vim.fn.setreg("+", text())
+		close()
+		vim.notify("Commit message copied")
+	end)
+	map("<CR>", function()
+		local m = text()
+		close()
+		vim.system({ "mitt", "c", m }, { cwd = root, text = true }, vim.schedule_wrap(function(res)
+			local out = vim.trim((res.stdout or "") .. (res.stderr or ""))
+			vim.notify(out ~= "" and out or "Committed", res.code == 0 and vim.log.levels.INFO or vim.log.levels.ERROR)
+		end))
+	end)
+end
+
 local function write_commit_message()
-	local buf = vim.api.nvim_get_current_buf()
-	local diff = vim.fn.system({ "git", "diff", "--cached" })
-	if vim.trim(diff) == "" then
-		vim.notify("Nothing staged", vim.log.levels.WARN)
+	local dir = vim.fn.expand("%:p:h")
+	if vim.fn.isdirectory(dir) == 0 then
+		dir = vim.fn.getcwd()
+	end
+	local root = vim.trim(vim.fn.system({ "git", "-C", dir, "rev-parse", "--show-toplevel" }))
+	if vim.v.shell_error ~= 0 then
+		vim.notify("Not in a git repo", vim.log.levels.WARN)
 		return
 	end
-	local prompt = "Write a git commit message for the staged diff on stdin. "
+	local diff = vim.system({ "mitt", "diff" }, { cwd = root, text = true }):wait().stdout or ""
+	if vim.trim(diff) == "" or vim.trim(diff) == "no changes" then
+		vim.notify("No changes", vim.log.levels.WARN)
+		return
+	end
+	if #diff > max_diff then
+		-- Big diffs: the per-file summary plus the start of the diff is enough for a message
+		local stat = vim.system({ "mitt", "diff", "--stat" }, { cwd = root, text = true }):wait().stdout or ""
+		diff = stat .. "\n" .. diff:sub(1, max_diff) .. "\n[diff truncated]"
+	end
+	local prompt = "Write a git commit message for the changes on stdin (output of `mitt diff`). "
 		.. "First line: imperative summary, max 72 chars. "
 		.. "Add a blank line and a few short bullet points only if the change needs explaining. "
 		.. "Output only the message: no code fences, no quotes, no preamble."
@@ -513,32 +573,11 @@ local function write_commit_message()
 				vim.notify("Claude failed: " .. (res.stderr or ""), vim.log.levels.ERROR)
 				return
 			end
-			if not vim.api.nvim_buf_is_valid(buf) then
-				return
-			end
-			local msg = vim.split(vim.trim(res.stdout:gsub("^```%w*\n", ""):gsub("\n```$", "")), "\n")
-			-- Replace any existing message, keep git's "#" comment block below it
-			local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
-			local first_comment = #lines + 1
-			for i, l in ipairs(lines) do
-				if l:match("^#") then
-					first_comment = i
-					break
-				end
-			end
-			table.insert(msg, "")
-			vim.api.nvim_buf_set_lines(buf, 0, first_comment - 1, false, msg)
-			vim.api.nvim_win_set_cursor(0, { 1, 0 })
+			local msg = vim.trim(res.stdout:gsub("^```%w*\n", ""):gsub("\n```$", ""))
+			commit_box(root, vim.split(msg, "\n"))
 		end)
 	)
 end
-
-vim.api.nvim_create_autocmd("FileType", {
-	pattern = "gitcommit",
-	callback = function(ev)
-		vim.keymap.set("n", "<leader>cm", write_commit_message, { buffer = ev.buf, desc = "Claude: write commit message" })
-	end,
-})
 
 -- Type a prompt into the Claude terminal and submit it, keeping the panel hidden
 local function ask(prompt, opts)
@@ -657,6 +696,7 @@ return {
 		{ "<leader>cs", "<cmd>ClaudeCodeSend<cr>", mode = "v", desc = "Send selection to Claude" },
 		{ "<leader>cy", "<cmd>ClaudeCodeDiffAccept<cr>", desc = "Accept diff" },
 		{ "<leader>cn", "<cmd>ClaudeCodeDiffDeny<cr>", desc = "Reject diff" },
+		{ "<leader>cm", write_commit_message, desc = "Claude: commit message from mitt diff" },
 
 		{
 			"<leader>ce",
