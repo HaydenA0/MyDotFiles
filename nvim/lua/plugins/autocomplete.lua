@@ -14,20 +14,12 @@ return {
 		completion = {
 			documentation = { auto_show = false },
 			menu = {
-				-- 'single' gives you a thin box. Use 'none' for no border at all.
 				border = "single",
-
+				scrollbar = false,
 				draw = {
-					-- We remove the gap and extra columns to keep it as a clean list
-					columns = { { "label", "kind", gap = 1 } },
+					columns = { { "label" } },
 					components = {
-						label = {
-							width = { fill = true, max = 60 },
-						},
-						kind = {
-							-- This keeps the "Function/Variable" text but makes it subtle
-							highlight = "Comment",
-						},
+						label = { width = { fill = true, max = 60 } },
 					},
 				},
 			},
@@ -37,6 +29,6 @@ return {
 		appearance = { nerd_font_variant = "mono" },
 		sources = { default = { "snippets", "lsp", "path", "buffer" } },
 		fuzzy = { implementation = "prefer_rust_with_warning" },
-		signature = { enabled = true },
+		signature = { enabled = true, window = { border = "single", show_documentation = false } },
 	},
 }
