@@ -9,7 +9,7 @@
 }
 
 window#waybar {
-  background-color: #111111; /* Solid black bar background */
+  background-color: #000000; /* Solid black bar background */
   margin: 0px;               /* Sits completely flush with the screen edge */
 }
 
