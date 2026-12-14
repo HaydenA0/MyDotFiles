@@ -71,3 +71,17 @@ vim.api.nvim_create_autocmd("InsertCharPre", {
 		vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "ni", false)
 	end,
 })
+
+-- o / O copy the indentation of the line they open from instead of guessing a new one.
+-- On a blank line, the nearest non-blank line above is used.
+local function open_line(below)
+	local row = vim.fn.line(".")
+	local ref = vim.fn.getline(row):match("%S") and row or vim.fn.prevnonblank(row)
+	local indent = ref > 0 and vim.fn.getline(ref):match("^%s*") or ""
+	local at = below and row or row - 1
+	vim.api.nvim_buf_set_lines(0, at, at, false, { indent })
+	vim.api.nvim_win_set_cursor(0, { at + 1, #indent })
+	vim.cmd("startinsert!")
+end
+vim.keymap.set("n", "o", function() open_line(true) end, { desc = "Open line below, same indent" })
+vim.keymap.set("n", "O", function() open_line(false) end, { desc = "Open line above, same indent" })
