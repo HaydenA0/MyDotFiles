@@ -59,8 +59,13 @@ vim.opt.ignorecase = true
 vim.opt.smartcase = true
 vim.opt.smartindent = true
 vim.opt.cmdheight = 0
--- vim.opt.guicursor = ""
-vim.opt.undofile = true -- BIG ONE solves a lot of my problems
+
+vim.opt.undofile = true
+vim.o.autoread = true
+
+vim.api.nvim_create_autocmd({ "BufEnter", "FocusGained" }, {
+	command = "checktime",
+})
 
 vim.api.nvim_create_autocmd("FileType", {
 	-- If you have a specific pattern here, you can remove it or keep it as "*"
