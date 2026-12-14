@@ -112,16 +112,16 @@ input * {
     bindsym $mod+Up mark _movement; fullscreen disable; unmark _movement; focus up
     bindsym $mod+Right mark _movement; fullscreen disable; unmark _movement; focus right
 
-    # Move the focused window with the same, but add Shift
+    # # Move the focused window with the same, but add Shift
     bindsym $mod+Shift+$left move left
     bindsym $mod+Shift+$down move down
     bindsym $mod+Shift+$up move up
     bindsym $mod+Shift+$right move right
-    # Ditto, with arrow keys
-    bindsym $mod+Shift+Left move left
-    bindsym $mod+Shift+Down move down
-    bindsym $mod+Shift+Up move up
-    bindsym $mod+Shift+Right move right
+    # # Ditto, with arrow keys
+    # bindsym $mod+Shift+Left move left
+    # bindsym $mod+Shift+Down move down
+    # bindsym $mod+Shift+Up move up
+    # bindsym $mod+Shift+Right move right
 #
 # Workspaces:
 #
@@ -221,10 +221,20 @@ bindsym $mod+r mode "resize"
     # Special keys to adjust brightness via brightnessctl
     bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
     bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+    # Alt + volume knob adjusts brightness
+    bindsym --locked Mod1+XF86AudioLowerVolume exec brightnessctl set 5%-
+    bindsym --locked Mod1+XF86AudioRaiseVolume exec brightnessctl set 5%+
+    # Ctrl + knob controls tracks on myspotify
+    bindsym --locked Ctrl+XF86AudioLowerVolume exec playerctl -p myspotify previous
+    bindsym --locked Ctrl+XF86AudioRaiseVolume exec playerctl -p myspotify next
+    bindsym --locked Ctrl+XF86AudioMute exec playerctl -p myspotify play-pause
     # Special key to take a screenshot with grim
     # bindsym Print exec grim
     bindsym $mod+Shift+P exec "/home/anasr/.config/scripts/dumb-screenshot.sh"
     bindsym $mod+Shift+S exec "/home/anasr/.config/scripts/screenshot.sh"
+    bindsym $mod+Q exec "playerctl -p myspotify play-pause"
+    bindsym $mod+Shift+Left exec "playerctl -p myspotify previous"
+    bindsym $mod+Shift+Right exec "playerctl -p myspotify next"
 
 #
 # Status Bar:
