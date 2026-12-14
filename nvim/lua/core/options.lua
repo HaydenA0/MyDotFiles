@@ -5,7 +5,9 @@ vim.o.timeoutlen = 300
 vim.o.ttimeoutlen = 10
 vim.opt.relativenumber = true
 vim.opt.numberwidth = 3
--- vim.opt.signcolumn = "no"
+vim.opt.cursorline = true
+vim.opt.cursorlineopt = "number" -- highlight only the current line number
+
 vim.opt.fillchars:append({ eob = " " })
 vim.opt.tabstop = 8
 vim.opt.softtabstop = 4
