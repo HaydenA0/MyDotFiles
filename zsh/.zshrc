@@ -55,22 +55,31 @@ if autoload -Uz compinit 2>/dev/null; then
 fi
 
 
-if [[ -f ~/.zsh/fzf-tab/fzf-tab.plugin.zsh ]]; then
-    source ~/.zsh/fzf-tab/fzf-tab.plugin.zsh
-else
-    echo "Warning: fzf-tab not found at ~/.zsh/fzf-tab/. Run:"
-    echo "git clone https://github.com/Aloxaf/fzf-tab ~/.zsh/fzf-tab"
+# Plugins live in $ZDOTDIR/plugins and are cloned the first time they're
+# missing. Each is its own git repo, so the dotfiles don't track them.
+zsh_plugin() {  # zsh_plugin <name> <git url>: true once it's there
+    local dir="$ZDOTDIR/plugins/$1"
+    if [[ ! -d $dir ]] && command -v git &>/dev/null; then
+        echo "zsh: installing plugin $1"
+        git clone --depth=1 --quiet "$2" "$dir"
+    fi
+    [[ -d $dir ]]
+}
+
+
+if zsh_plugin fzf-tab https://github.com/Aloxaf/fzf-tab; then
+    source "$ZDOTDIR/plugins/fzf-tab/fzf-tab.plugin.zsh"
 fi
 
 
-if [[ -f ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
-    source ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+if zsh_plugin zsh-syntax-highlighting https://github.com/zsh-users/zsh-syntax-highlighting; then
+    source "$ZDOTDIR/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
     ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=blue,bold'
 fi
 
 
-if [[ -f ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
-    source ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh
+if zsh_plugin zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions; then
+    source "$ZDOTDIR/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
     ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 fi
 
@@ -284,7 +293,9 @@ export PATH=$PATH:/home/anasr/.spicetify
 export PATH="$HOME/.cargo/bin:$PATH"
 export PATH=/home/anasr/.local/xonsh-env/xbin:$PATH
 
-source /home/anasr/.config/broot/launcher/bash/br
+if [[ -f ~/.config/broot/launcher/bash/br ]]; then
+    source ~/.config/broot/launcher/bash/br
+fi
 
 if [ -f "$HOME/.config/zsh/.zsh_secrets" ]; then
     source "$HOME/.config/zsh/.zsh_secrets"
@@ -320,7 +331,9 @@ fi
 
 
 
-source "$ZDOTDIR/powerlevel10k/powerlevel10k.zsh-theme"
+if zsh_plugin powerlevel10k https://github.com/romkatv/powerlevel10k; then
+    source "$ZDOTDIR/plugins/powerlevel10k/powerlevel10k.zsh-theme"
+fi
 
 
 

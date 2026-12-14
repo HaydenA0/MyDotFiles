@@ -5,6 +5,7 @@
 zsh/.zsh_history
 zsh/.zcompdump*
 zsh/.zsh_secrets
+zsh/plugins/
 zsh/powerlevel10k/
 zsh/zsh-autosuggestions/
 
