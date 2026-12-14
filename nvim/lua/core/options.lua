@@ -68,12 +68,10 @@ vim.api.nvim_create_autocmd({ "BufEnter", "FocusGained" }, {
 })
 
 vim.api.nvim_create_autocmd("FileType", {
-	-- If you have a specific pattern here, you can remove it or keep it as "*"
+
 	callback = function(args)
-		-- 1. Resolve the filetype to its associated Tree-sitter language name
 		local lang = vim.treesitter.language.get_lang(args.match)
 
-		-- 2. Verify if the parser actually exists and is loadable
 		if lang and vim.treesitter.language.add(lang) then
 			vim.treesitter.start(args.buf, lang)
 		end
