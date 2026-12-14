@@ -538,9 +538,40 @@ cpex()
 }
 
 
+calendar()
+{
+    local today_epoch current_epoch
+    current_epoch=$(date +%s)
+    today_epoch=$(date -d "$(date '+%Y-%m-%d')" +%s 2>/dev/null)
+
+    echo "Today is $(date '+%A, %B %-d')"
+    echo ""
+
+    local -a events
+    events=(
+        # "1 1 New Year's Day"
+        "7 17 2nd Round Stage"
+        "7 19 Oracle exam"
+    )
+
+    local m d name rest year event_epoch
+    year=$(date +%Y)
+
+    for event in "${events[@]}"; do
+        m="${event%% *}"
+        rest="${event#* }"
+        d="${rest%% *}"
+        name="${rest#* }"
+
+        event_epoch=$(date -d "$year-$m-$d" +%s 2>/dev/null)
+
+        if [[ $event_epoch -ge $today_epoch ]]; then
+            echo "$name on $(date -d "$year-$m-$d" '+%A, %B %-d' 2>/dev/null)"
+        fi
+    done
+}
 
 
-echo "≽^•⩊•^≼"
 
 
 myzip()
@@ -630,3 +661,8 @@ myzip()
   fi
 }
 export _JAVA_AWT_WM_NONREPARENTING=1
+calendar
+
+
+command -v mitt >/dev/null && source <(mitt completion zsh)
+
