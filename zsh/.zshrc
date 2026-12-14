@@ -142,7 +142,7 @@ function new_cargo() {
     return 1
   fi
 
-  cargo new "$1" && cd "$1" && rm -rf .git && git init -b main && git add . && git commit -m "init"
+  cargo new "$1" && cd "$1" && rm -rf .git && mitt init && mitt track . && mitt c init
 
 }
 
@@ -178,9 +178,9 @@ EOF
 
 
   rm -rf .git
-  git init -b main
-  git add .
-  git commit -m "init"
+  mitt init
+  mitt track .
+  mitt c init
 }
 
 function new_go() {
@@ -218,9 +218,9 @@ EOF
 
 
   rm -rf .git
-  git init -b main
-  git add .
-  git commit -m "init"
+  mitt init
+  mitt track .
+  mitt c init
 }
 
 
