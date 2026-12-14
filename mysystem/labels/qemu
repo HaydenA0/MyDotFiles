@@ -1,0 +1,2 @@
+check: pacman -Q qemu-full
+run:   pacman -S --needed --noconfirm qemu-full

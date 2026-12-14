@@ -1,0 +1,17 @@
+# libvirt daemon, its default NAT network, and access for my user
+needs: qemu
+
+check: pacman -Q libvirt dnsmasq
+run:   pacman -S --needed --noconfirm libvirt dnsmasq
+
+check: systemctl is-enabled libvirtd && systemctl is-active libvirtd
+run:   systemctl enable --now libvirtd
+
+# takes effect after logging out and back in
+check: id -nG anasr | grep -qw libvirt
+run:   usermod -aG libvirt anasr
+
+check: virsh -c qemu:///system net-info default | grep -q 'Autostart:.*yes'
+       virsh -c qemu:///system net-info default | grep -q 'Active:.*yes'
+run:   virsh -c qemu:///system net-autostart default
+       virsh -c qemu:///system net-info default | grep -q 'Active:.*yes' || virsh -c qemu:///system net-start default
