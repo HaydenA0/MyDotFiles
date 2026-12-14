@@ -624,24 +624,35 @@ local function ask(prompt, opts)
 	vim.cmd("ClaudeCode")
 	-- Hide the terminal as soon as it exists, then wait for Claude to connect back to nvim
 	-- (it won't while a startup dialog such as the folder-trust prompt is open)
+	-- If it hasn't connected after 3s it's most likely asking something, so show it until it does
 	local tries = 0
 	local function wait()
 		tries = tries + 1
 		local b = claude_buf()
-		if b and vim.fn.bufwinid(b) ~= -1 then
+		if b and vim.fn.bufwinid(b) ~= -1 and not status.popped then
 			hide_claude()
 			if vim.api.nvim_win_is_valid(orig_win) then
 				vim.api.nvim_set_current_win(orig_win)
 			end
 			status_show("Starting Claude…", "DiagnosticInfo")
 		end
-		if b and require("claudecode").is_claude_connected() then
+		local connected = b and require("claudecode").is_claude_connected()
+		if connected then
+			unpop()
 			vim.defer_fn(function()
 				send(b)
 			end, 800)
-		elseif tries < 150 then
+			return
+		end
+		if b and tries == 15 and not status.popped then
+			status_close()
+			status.popped = orig_win
+			vim.cmd("ClaudeCodeFocus")
+		end
+		if tries < 900 then
 			vim.defer_fn(wait, 200)
 		else
+			unpop()
 			warn("Claude is waiting for you")
 		end
 	end
