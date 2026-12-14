@@ -11,6 +11,7 @@ return {
 		local telescope = require("telescope")
 		local actions = require("telescope.actions")
 		local action_state = require("telescope.actions.state")
+		local themes = require("telescope.themes")
 
 		local open_in_oil = function(prompt_bufnr)
 			local entry = action_state.get_selected_entry()
@@ -21,7 +22,12 @@ return {
 		end
 
 		telescope.setup({
-			defaults = {
+			-- Wraps the defaults in the 'ivy' theme so all pickers inherit the layout
+			defaults = themes.get_ivy({
+				-- Optional: Adjust the height of the bottom panel (e.g., 15 lines or 0.3 for 30% height)
+				layout_config = {
+					height = 15, 
+				},
 				mappings = {
 					i = {
 						["<C-j>"] = actions.move_selection_next,
@@ -34,7 +40,7 @@ return {
 						["<M-e>"] = open_in_oil,
 					},
 				},
-			},
+			}),
 		})
 
 		pcall(telescope.load_extension, "fzf")
