@@ -1,0 +1,3 @@
+# night light
+check: pacman -Q gammastep
+run:   sudo pacman -S --needed --noconfirm gammastep

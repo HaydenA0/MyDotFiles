@@ -1,0 +1,2 @@
+check: pacman -Q git
+run:   sudo pacman -S --needed --noconfirm git
