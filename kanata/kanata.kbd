@@ -1,0 +1,43 @@
+(defcfg
+  process-unmapped-keys yes   ;; keys not listed in defsrc keep working normally
+  ;; never read other remappers' virtual keyboards (prevents feedback loops)
+  linux-dev-names-exclude ("keyd virtual keyboard" "vicinae-snippet-virtual-keyboard")
+)
+
+(defsrc
+  ins  ralt  a  s  i  j  k  l  u  o  h  ;
+  kp4  kp7  kp5  kp6  kp9
+)
+
+(defalias
+  ;; Insert toggles mouse mode on/off
+  mouse (layer-switch mouse)
+  base  (layer-switch base)
+  ;; Right Alt: hold = mouse mode only while held (Caps is left alone: Sway maps it to Esc)
+  hold  (layer-while-held mouse)
+
+  ;; movemouse-accel-<dir> <interval ms> <accel time ms> <min px> <max px>
+  ;; IJKL: 1px every 10ms on tap, ramps up to 15px every 10ms over 1.2s of holding
+  mu (movemouse-accel-up    10 1200 1 15)
+  md (movemouse-accel-down  10 1200 1 15)
+  ml (movemouse-accel-left  10 1200 1 15)
+  mr (movemouse-accel-right 10 1200 1 15)
+
+  ;; mwheel-<dir> <interval ms> <distance> (120 = one wheel notch); repeats while held
+  su (mwheel-up    50 120)
+  sd (mwheel-down  50 120)
+  sl (mwheel-left  50 120)
+  sr (mwheel-right 50 120)
+)
+
+(deflayer base
+  @mouse  @hold  a     s     i    j    k    l    u    o    h    ;
+  ;; keypad remaps migrated from /etc/keyd/default.conf
+  d    a    q    tab  1
+)
+
+;; Insert toggles / Right Alt holds this layer. A = left click, S = right click, IJKL = move, U/O = scroll up/down, H/; = scroll left/right
+(deflayer mouse
+  @base   _      mlft  mrgt  @mu  @ml  @md  @mr  @su  @sd  @sl  @sr
+  _    _    _    _    _
+)
