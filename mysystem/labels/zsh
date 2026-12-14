@@ -1,0 +1,15 @@
+# zsh: my default shell. Its whole config is ~/.config/zsh (dotfiles), which
+# installs its own plugins: nothing goes in the home folder.
+needs: git
+
+check: pacman -Q zsh
+run:   sudo pacman -S --needed --noconfirm zsh
+
+# zsh reads its config from ~/.config/zsh instead of ~, set for the whole
+# system so there's no ~/.zshenv
+check: grep -qsxF 'export ZDOTDIR="$HOME/.config/zsh"' /etc/zsh/zshenv
+run:   echo 'export ZDOTDIR="$HOME/.config/zsh"' | sudo tee -a /etc/zsh/zshenv >/dev/null
+
+# the default shell, from the next login
+check: [ "$(getent passwd "$(id -un)" | cut -d: -f7)" = /usr/bin/zsh ]
+run:   sudo chsh -s /usr/bin/zsh "$(id -un)"
