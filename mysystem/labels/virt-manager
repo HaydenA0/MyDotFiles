@@ -1,4 +1,4 @@
 needs: libvirt
 
 check: pacman -Q virt-manager
-run:   pacman -S --needed --noconfirm virt-manager
+run:   sudo pacman -S --needed --noconfirm virt-manager

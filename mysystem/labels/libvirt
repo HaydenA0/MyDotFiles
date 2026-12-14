@@ -2,16 +2,18 @@
 needs: qemu
 
 check: pacman -Q libvirt dnsmasq
-run:   pacman -S --needed --noconfirm libvirt dnsmasq
+run:   sudo pacman -S --needed --noconfirm libvirt dnsmasq
 
 check: systemctl is-enabled libvirtd && systemctl is-active libvirtd
-run:   systemctl enable --now libvirtd
+run:   sudo systemctl enable --now libvirtd
 
 # takes effect after logging out and back in
-check: id -nG anasr | grep -qw libvirt
-run:   usermod -aG libvirt anasr
+check: id -nG "$(id -un)" | grep -qw libvirt
+run:   sudo usermod -aG libvirt "$(id -un)"
 
-check: virsh -c qemu:///system net-info default | grep -q 'Autostart:.*yes'
-       virsh -c qemu:///system net-info default | grep -q 'Active:.*yes'
-run:   virsh -c qemu:///system net-autostart default
-       virsh -c qemu:///system net-info default | grep -q 'Active:.*yes' || virsh -c qemu:///system net-start default
+# checked without virsh: as a normal user, virsh only works once the session
+# has the libvirt group, which needs a re-login after the step above
+check: test -e /etc/libvirt/qemu/networks/autostart/default.xml
+       ip link show virbr0 up | grep -q virbr0
+run:   sudo virsh -c qemu:///system net-autostart default
+       sudo virsh -c qemu:///system net-info default | grep -q 'Active:.*yes' || sudo virsh -c qemu:///system net-start default

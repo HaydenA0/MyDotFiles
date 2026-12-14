@@ -1,2 +1,2 @@
-check: pacman -Q qemu-full
-run:   pacman -S --needed --noconfirm qemu-full
+check: pacman -Q qemu-desktop
+run:   sudo pacman -S --needed --noconfirm qemu-desktop
