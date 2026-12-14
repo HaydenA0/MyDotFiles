@@ -1,0 +1,2 @@
+check: pacman -Q neovim
+run:   sudo pacman -S --needed --noconfirm neovim
