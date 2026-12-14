@@ -2,10 +2,24 @@ return {
 	"nvim-lualine/lualine.nvim",
 	dependencies = { "nvim-tree/nvim-web-devicons" },
 	config = function()
+		-- Transparent everywhere, plain white text
+		local plain = { fg = "#E6E6E6", bg = "NONE" }
+		local section = { a = { fg = "#E6E6E6", bg = "NONE", gui = "bold" }, b = plain, c = plain, x = plain, y = plain, z = plain }
+		local theme = {
+			normal = section,
+			insert = section,
+			visual = section,
+			replace = section,
+			command = section,
+			terminal = section,
+			inactive = section,
+		}
+		local white = { fg = "#E6E6E6" }
+
 		require("lualine").setup({
 			options = {
 				icons_enabled = true,
-				theme = "auto",
+				theme = theme,
 				component_separators = { left = "", right = "" },
 				section_separators = { left = "", right = "" },
 				disabled_filetypes = {
@@ -37,9 +51,16 @@ return {
 			},
 			sections = {
 				lualine_a = { "mode" },
-				lualine_b = { "branch", "diff", "diagnostics" },
+				lualine_b = {
+					"branch",
+					{ "diff", diff_color = { added = white, modified = white, removed = white } },
+					{
+						"diagnostics",
+						diagnostics_color = { error = white, warn = white, info = white, hint = white },
+					},
+				},
 				lualine_c = { "filename" },
-				lualine_x = { "filetype" },
+				lualine_x = { { "filetype", colored = false } },
 				lualine_y = {},
 				lualine_z = {
 					function()
