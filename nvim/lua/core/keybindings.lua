@@ -42,3 +42,32 @@ end, { desc = "[T]oggle Inlay [H]ints" })
 -- keymap("n", "<CR>", "van", { remap = true, desc = "Incremental Selection: Init" })
 -- keymap("x", "<CR>", "an", { remap = true, desc = "Incremental Selection: Expand" })
 -- keymap("x", "<BS>", "in", { remap = true, desc = "Incremental Selection: Shrink" })
+
+-- cc in insert mode starts a comment in the buffer's language (uses 'commentstring').
+-- Only at the start of a line or after a space, so words like "accept" still type normally.
+-- Done when the second c is typed rather than as a "cc" mapping, so typing a single c
+-- doesn't make nvim hold the cursor on it for 'timeoutlen' waiting for another one.
+vim.api.nvim_create_autocmd("InsertCharPre", {
+	desc = "Insert comment",
+	callback = function()
+		if vim.v.char ~= "c" then
+			return
+		end
+		local before = vim.api.nvim_get_current_line():sub(1, vim.fn.col(".") - 1)
+		local cs = vim.bo.commentstring
+		if not (before:match("^%s*c$") or before:match("%sc$")) or not cs:find("%%s") then
+			return
+		end
+		local left, right = cs:match("^(.-)%s*%%s%s*(.-)$")
+		left = left .. " "
+		local keys = "<BS>" .. left
+		if right ~= "" then
+			right = " " .. right
+			keys = keys .. right .. string.rep("<Left>", #right)
+		end
+		-- Swallow this c, then (ahead of anything typed after it) erase the first one and
+		-- type the comment markers
+		vim.v.char = ""
+		vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "ni", false)
+	end,
+})
