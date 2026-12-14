@@ -1,11 +1,14 @@
-/*
-!.gitignore
+# What goes in the repo is mitt's track list (mitt t). This file only keeps
+# junk inside tracked folders out of it.
 
-!/kitty/
-!/sway/
-!/nvim/
-!/zsh/
-/zsh/.zsh_secrets
-!/scripts/
-!/tmux/
-!/yazi/
+# zsh: history, completion cache, secrets, and plugins that are their own git repos
+zsh/.zsh_history
+zsh/.zcompdump*
+zsh/.zsh_secrets
+zsh/powerlevel10k/
+zsh/zsh-autosuggestions/
+
+# Backups
+*.bak
+*.bak-*
+*.back.*
