@@ -1,0 +1,2 @@
+check: pacman -Q eza
+run:   sudo pacman -S --needed --noconfirm eza

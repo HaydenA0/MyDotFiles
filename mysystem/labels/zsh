@@ -1,6 +1,6 @@
 # zsh: my default shell. Its whole config is ~/.config/zsh (dotfiles), which
 # installs its own plugins: nothing goes in the home folder.
-needs: git
+needs: git fzf eza
 
 check: pacman -Q zsh
 run:   sudo pacman -S --needed --noconfirm zsh
