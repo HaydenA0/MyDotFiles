@@ -1,0 +1,2 @@
+# the base system, kernel headers, firmware and microcode
+packages: base linux-headers linux-firmware intel-ucode sof-firmware zram-generator

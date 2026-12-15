@@ -1,0 +1,2 @@
+# media keys and the spotify scripts control the player with it
+packages: playerctl

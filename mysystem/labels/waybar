@@ -1,0 +1,4 @@
+# playerctl: the spotify scripts
+needs: playerctl
+
+packages: waybar

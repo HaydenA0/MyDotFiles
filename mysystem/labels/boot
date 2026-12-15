@@ -1,0 +1,2 @@
+# GRUB on EFI, finding other systems, secure boot keys
+packages: grub efibootmgr os-prober sbctl

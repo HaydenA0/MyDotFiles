@@ -1,0 +1,4 @@
+# the NVIDIA card: its driver is built for the kernel (dkms), so it needs the headers
+needs: base
+
+packages: nvidia-open-dkms nvidia-prime libva-nvidia-driver

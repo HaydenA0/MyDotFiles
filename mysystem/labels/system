@@ -1,0 +1,2 @@
+# the machine itself: boot, drivers, sound, network, power
+needs: base boot nvidia intel-gpu audio bluetooth wifi tlp mirrors

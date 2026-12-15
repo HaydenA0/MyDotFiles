@@ -1,0 +1,4 @@
+# what ~/.config/scripts/screenshot.sh uses; the result goes to wl-copy
+needs: clipboard
+
+packages: grim slurp swappy

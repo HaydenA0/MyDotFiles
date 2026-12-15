@@ -1,0 +1,3 @@
+# fonts: Nerd Fonts for the terminal, Noto for every script and emoji
+packages: inter-font noto-fonts-cjk noto-fonts-emoji noto-fonts-extra ttf-cascadia-code-nerd ttf-firacode-nerd ttf-hack-nerd ttf-iosevka-nerd ttf-jetbrains-mono-nerd ttf-lilex ttf-sourcecodepro-nerd ttf-terminus-nerd
+aur:      maplemono-ttf ttf-arabeyes-fonts ttf-iosevka ttf-iosevka-lyte-nerd-font ttf-iosevka-term ttf-joypixels

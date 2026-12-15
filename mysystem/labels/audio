@@ -1,0 +1,2 @@
+# PipeWire for PulseAudio and ALSA programs, and its volume control
+packages: pipewire-pulse pipewire-alsa realtime-privileges pavucontrol

@@ -1,0 +1,2 @@
+# the Intel GPU: video decoding and Vulkan
+packages: intel-media-driver vulkan-intel

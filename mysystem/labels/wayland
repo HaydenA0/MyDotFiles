@@ -1,0 +1,2 @@
+# X programs, Qt and screen sharing under Wayland
+packages: xorg-xwayland qt5-wayland xdg-desktop-portal-wlr

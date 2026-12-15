@@ -1,0 +1,4 @@
+# copying in tmux pipes to wl-copy
+needs: clipboard
+
+packages: tmux
