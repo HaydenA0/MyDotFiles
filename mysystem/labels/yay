@@ -4,7 +4,7 @@ needs: git base-devel
 
 # sudo -v first: makepkg asks for the password itself, later, while ms hides
 # its output, so the password is asked for here instead
-check: command -v yay
+check: pacman -Q yay-bin
 run:   sudo -v
        dir=$(mktemp -d)
        git clone --depth=1 https://aur.archlinux.org/yay-bin.git "$dir"
