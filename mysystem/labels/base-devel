@@ -1,0 +1,3 @@
+# tools to build packages (makepkg, gcc, make, ...), for AUR packages
+check: pacman -Q base-devel
+run:   sudo pacman -S --needed --noconfirm base-devel

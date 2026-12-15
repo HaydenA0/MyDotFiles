@@ -1,0 +1,12 @@
+# yay: installs AUR packages. It's in the AUR itself, so the first time it's
+# built from its AUR repo with makepkg, in a temporary folder.
+needs: git base-devel
+
+# sudo -v first: makepkg asks for the password itself, later, while ms hides
+# its output, so the password is asked for here instead
+check: command -v yay
+run:   sudo -v
+       dir=$(mktemp -d)
+       git clone --depth=1 https://aur.archlinux.org/yay-bin.git "$dir"
+       cd "$dir" && makepkg -si --noconfirm
+       rm -rf "$dir"
