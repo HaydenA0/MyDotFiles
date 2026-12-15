@@ -1,12 +1,11 @@
 # nvim the way I use it: the editor, the tools my config calls, and my plugins
 # at the versions in ~/.config/nvim/lazy-lock.json. The config itself comes
 # with the dotfiles (ms init).
-needs: neovim git
+needs: neovim git fzf base-devel
 
-# make + gcc: telescope-fzf-native, fzf: fzf-lua, ripgrep + fd: telescope,
-# tree-sitter-cli: treesitter, unzip + npm: mason
-check: pacman -Q make gcc fzf ripgrep fd tree-sitter-cli unzip npm
-run:   sudo pacman -S --needed --noconfirm make gcc fzf ripgrep fd tree-sitter-cli unzip npm
+# base-devel (make, gcc): telescope-fzf-native, fzf: fzf-lua,
+# ripgrep + fd: telescope, tree-sitter-cli: treesitter, unzip + npm: mason
+packages: ripgrep fd tree-sitter-cli unzip npm
 
 # no check: lazy itself skips plugins already at their locked version
 run:   nvim --headless "+Lazy! restore" +qa
