@@ -278,7 +278,6 @@ gaps outer 0
 
 
 blur enable
-corner_radius 20
 
 # anaslauncher (al): blur what's behind the launcher box
 layer_effects "anaslauncher" "blur enable; blur_ignore_transparent enable; corner_radius 12"
