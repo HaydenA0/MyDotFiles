@@ -278,7 +278,11 @@ client.focused          #ffffff   #222222   #ffffff   #ffffff   #ffffff
 client.focused_inactive #333333   #0a0a0a   #666666   #0a0a0a   #333333
 client.unfocused        #222222   #000000   #444444   #000000   #222222
 client.urgent           #888888   #ffffff   #000000   #ffffff   #ffffff
-default_border normal 0
+# No title bars (the bar shows the windows); the windows without the focus
+# are dimmed instead.
+default_border none
+default_floating_border none
+default_dim_inactive 0.2
 
 
 
