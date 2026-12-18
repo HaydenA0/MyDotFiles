@@ -41,7 +41,7 @@ layout {
     tab-indicator { off; }
 }
 
-// Frosted glass, for the bar and the launcher.
+// Frosted glass, for the bar, the screens panel and the launcher.
 blur {
     passes 3
     offset 3.0
@@ -52,6 +52,14 @@ blur {
 layer-rule {
     match namespace="^bar$"
     geometry-corner-radius 14
+    background-effect {
+        blur true
+    }
+}
+
+layer-rule {
+    match namespace="^displays$"
+    geometry-corner-radius 18
     background-effect {
         blur true
     }
@@ -169,8 +177,9 @@ binds {
     Mod+Ctrl+L { focus-monitor-right; }
     Mod+Ctrl+Shift+H { move-window-to-monitor-left; }
     Mod+Ctrl+Shift+L { move-window-to-monitor-right; }
-    // Show this screen on the others (a projector), or stop.
-    Mod+P { spawn "~/.config/niri/mirror.sh"; }
+    // The screens panel (~/.config/quickshell/Displays.qml): mirror, extend,
+    // or one screen only.
+    Mod+P { spawn "qs" "ipc" "call" "displays" "toggle"; }
 
     // Screenshots
     Mod+Shift+P { spawn "~/.config/scripts/dumb-screenshot.sh"; }

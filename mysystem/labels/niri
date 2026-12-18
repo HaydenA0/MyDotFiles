@@ -1,7 +1,7 @@
 # niri and what ~/.config/niri/config.kdl calls: the bar (quickshell),
 # xwayland-satellite (X11 apps, like FL Studio), cliphist, pactl and
 # brightnessctl (volume and brightness keys), the screenshot scripts,
-# playerctl, and wl-mirror and jq (mirror.sh)
+# playerctl, and wl-mirror (the screens panel, mod+p)
 needs: wayland quickshell clipboard audio screenshot playerctl wl-mirror
 
-packages: niri xwayland-satellite brightnessctl jq
+packages: niri xwayland-satellite brightnessctl
