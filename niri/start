@@ -1,0 +1,10 @@
+#!/bin/sh
+# Starts niri, from ~/.zprofile on tty1. It draws with the Intel GPU (see
+# `debug` in config.kdl); /etc/environment forces NVIDIA on everything, which
+# would break that, so those variables are left out, here and in the systemd
+# user session niri runs in.
+unset GBM_BACKEND __GLX_VENDOR_LIBRARY_NAME
+systemctl --user unset-environment GBM_BACKEND __GLX_VENDOR_LIBRARY_NAME
+# -l: we're already in the login shell. Without it, niri-session starts one
+# again, which runs ~/.zprofile again, which starts this again, forever.
+exec niri-session -l

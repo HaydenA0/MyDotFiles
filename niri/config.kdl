@@ -1,0 +1,196 @@
+// niri, set up like awm: windows side by side in a strip, each filling the
+// screen, one shown at a time. A column holds one window, or several stacked
+// (awm's folders). Started by ~/.config/niri/start.
+//
+// The options: https://github.com/YaLTeR/niri/tree/main/docs/wiki
+
+input {
+    keyboard {
+        xkb {
+            // Caps lock is escape.
+            options "caps:escape"
+        }
+    }
+    touchpad {
+        tap
+    }
+    // The pointer going over to another screen takes the keyboard there,
+    // without scrolling the strip under it.
+    focus-follows-mouse max-scroll-amount="0%"
+    // Focusing a window on another screen takes the pointer along.
+    warp-mouse-to-focus
+}
+
+output "eDP-1" {
+    mode "1920x1080@144.003"
+}
+
+layout {
+    gaps 0
+    center-focused-column "never"
+    // Every window fills the screen; mod+r makes it half as wide, or back.
+    default-column-width { proportion 1.0; }
+    preset-column-widths {
+        proportion 0.5
+        proportion 1.0
+    }
+    // The bar (~/.config/quickshell) shows the windows: no rings, borders or
+    // tab marks.
+    focus-ring { off; }
+    border { off; }
+    tab-indicator { off; }
+}
+
+// Frosted glass, for the bar and the launcher.
+blur {
+    passes 3
+    offset 3.0
+    noise 0.02
+    saturation 1.5
+}
+
+layer-rule {
+    match namespace="^bar$"
+    geometry-corner-radius 14
+    background-effect {
+        blur true
+    }
+}
+
+layer-rule {
+    match namespace="^anaslauncher$"
+    geometry-corner-radius 12
+    background-effect {
+        blur true
+    }
+}
+
+// Floating windows (dialogs, pickers) have round corners.
+window-rule {
+    match is-floating=true
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+
+// Apps draw no title bars of their own where they can.
+prefer-no-csd
+
+cursor {
+    xcursor-theme "Bibata-Modern-Classic"
+    xcursor-size 24
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+// No Alt+Tab window switcher.
+recent-windows {
+    off
+}
+
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+// Apps drawn on the Intel GPU, like niri (see `debug` below): no forcing
+// NVIDIA on everything, as /etc/environment does. `prime-run` still runs one
+// on NVIDIA.
+environment {
+    GBM_BACKEND null
+    __GLX_VENDOR_LIBRARY_NAME null
+}
+
+// The built-in screen is wired to the Intel GPU: draw with that one, so
+// frames aren't copied over from the NVIDIA card.
+debug {
+    render-drm-device "/dev/dri/by-path/pci-0000:00:02.0-render"
+}
+
+spawn-at-startup "al" "--daemon"
+spawn-at-startup "awww-daemon"
+spawn-at-startup "qs"
+spawn-sh-at-startup "wl-paste --watch cliphist store"
+
+binds {
+    Mod+Shift+E { quit; }
+    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+Return { spawn "mt"; }
+    Mod+D { spawn "al"; }
+    Mod+Shift+Q repeat=false { close-window; }
+    Mod+Shift+Space { toggle-window-floating; }
+    Mod+Space { switch-focus-between-floating-and-tiling; }
+
+    // Along the strip, round past its ends.
+    Mod+A { focus-column-left-or-last; }
+    Mod+S { focus-column-right-or-first; }
+    Mod+H { focus-column-left-or-last; }
+    Mod+L { focus-column-right-or-first; }
+    // Move the current column itself along the strip.
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+L { move-column-right; }
+
+    // Workspaces, numbered as the bar shows them while mod is held: go to
+    // one, or take the current window there.
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Shift+1 { move-window-to-workspace 1; }
+    Mod+Shift+2 { move-window-to-workspace 2; }
+    Mod+Shift+3 { move-window-to-workspace 3; }
+    Mod+Shift+4 { move-window-to-workspace 4; }
+    Mod+Shift+5 { move-window-to-workspace 5; }
+    Mod+Shift+6 { move-window-to-workspace 6; }
+    Mod+Shift+7 { move-window-to-workspace 7; }
+    Mod+Shift+8 { move-window-to-workspace 8; }
+    Mod+Shift+9 { move-window-to-workspace 9; }
+
+    // Folders: put the current window into the column left or right of it,
+    // or, if it's in one with others, take it out next to it. mod+tab shows
+    // a column's windows one at a time (tabs) or all stacked.
+    Mod+BracketLeft { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+Tab { toggle-column-tabbed-display; }
+    // Through the current column's windows.
+    Mod+J { focus-window-down; }
+    Mod+K { focus-window-up; }
+
+    Mod+R { switch-preset-column-width; }
+    // Every window and workspace, zoomed out.
+    Mod+O repeat=false { toggle-overview; }
+
+    // Screens: go to the one left or right (the pointer comes along), or take
+    // the current window there and follow it.
+    Mod+Ctrl+H { focus-monitor-left; }
+    Mod+Ctrl+L { focus-monitor-right; }
+    Mod+Ctrl+Shift+H { move-window-to-monitor-left; }
+    Mod+Ctrl+Shift+L { move-window-to-monitor-right; }
+    // Show this screen on the others (a projector), or stop.
+    Mod+P { spawn "~/.config/niri/mirror.sh"; }
+
+    // Screenshots
+    Mod+Shift+P { spawn "~/.config/scripts/dumb-screenshot.sh"; }
+    Mod+Shift+S { spawn "~/.config/scripts/screenshot.sh"; }
+
+    // Music
+    Mod+Q { spawn-sh "playerctl -p myspotify play-pause"; }
+    Mod+Shift+Left { spawn-sh "playerctl -p myspotify previous"; }
+    Mod+Shift+Right { spawn-sh "playerctl -p myspotify next"; }
+    Ctrl+XF86AudioMute allow-when-locked=true { spawn-sh "playerctl -p myspotify play-pause"; }
+    Ctrl+XF86AudioLowerVolume allow-when-locked=true { spawn-sh "playerctl -p myspotify previous"; }
+    Ctrl+XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "playerctl -p myspotify next"; }
+
+    // Volume and brightness
+    XF86AudioMute allow-when-locked=true { spawn-sh "pactl set-sink-mute @DEFAULT_SINK@ toggle"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "pactl set-sink-volume @DEFAULT_SINK@ -5%"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "pactl set-sink-volume @DEFAULT_SINK@ +5%"; }
+    XF86AudioMicMute allow-when-locked=true { spawn-sh "pactl set-source-mute @DEFAULT_SOURCE@ toggle"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn-sh "brightnessctl set 5%-"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn-sh "brightnessctl set 5%+"; }
+    Alt+XF86AudioLowerVolume allow-when-locked=true { spawn-sh "brightnessctl set 5%-"; }
+    Alt+XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "brightnessctl set 5%+"; }
+}
