@@ -116,6 +116,14 @@ input * {
     bindsym $mod+Shift+$down move down
     bindsym $mod+Shift+$up move up
     bindsym $mod+Shift+$right move right
+    # Screens: go to the one left or right (the pointer comes along), or
+    # take the current window there and follow it.
+    bindsym $mod+Ctrl+$left focus output left
+    bindsym $mod+Ctrl+$right focus output right
+    bindsym $mod+Ctrl+Shift+$left move container to output left; focus output left
+    bindsym $mod+Ctrl+Shift+$right move container to output right; focus output right
+    # Show this screen on the others (a projector), or stop.
+    bindsym $mod+p exec /home/anasr/.config/sway/mirror.sh
     # # Ditto, with arrow keys
     # bindsym $mod+Shift+Left move left
     # bindsym $mod+Shift+Down move down
