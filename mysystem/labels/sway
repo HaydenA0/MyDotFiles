@@ -1,6 +1,7 @@
-# swayfx and what ~/.config/sway/config calls: waybar, cliphist, pactl and
-# brightnessctl (volume and brightness keys), the screenshot scripts, playerctl
-needs: wayland waybar clipboard audio screenshot playerctl
+# swayfx and what ~/.config/sway/config calls: the bar (quickshell), cliphist,
+# pactl and brightnessctl (volume and brightness keys), the screenshot
+# scripts, playerctl, and wl-mirror and jq (mirror.sh)
+needs: wayland quickshell clipboard audio screenshot playerctl wl-mirror
 
 aur:      swayfx
-packages: brightnessctl
+packages: brightnessctl jq

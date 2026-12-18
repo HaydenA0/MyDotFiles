@@ -21,7 +21,8 @@ set $menu al
 # Keep al running in the background so Super+D opens it instantly
 exec al --daemon
 exec "awww-daemon"
-exec "waybar"
+# The bar (~/.config/quickshell): hidden until a switch or holding mod.
+exec qs
 exec /home/anasr/.config/sway/sway-fullscreen-remember.sh
 exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway XDG_SESSION_TYPE=wayland
 exec systemctl --user start sway-session.target
@@ -247,6 +248,16 @@ bindsym $mod+r mode "resize"
 # Status Bar:
 #
 # Read `man 5 sway-bar` for more information about this section.
+#
+# The bar is Quickshell's (see the exec above). This one draws nothing: it's
+# how sway tells Quickshell mod is held, as its state, for the overview.
+bar {
+    id overview
+    mode hide
+    hidden_state hide
+    modifier Mod4
+    swaybar_command true
+}
 
 
 
@@ -281,6 +292,8 @@ blur enable
 
 # anaslauncher (al): blur what's behind the launcher box
 layer_effects "anaslauncher" "blur enable; blur_ignore_transparent enable; corner_radius 12"
+# The bar (~/.config/quickshell): frosted glass, as round as it is.
+layer_effects "bar" "blur enable; corner_radius 14"
 
 seat * xcursor_theme Bibata-Modern-Classic 24
 
