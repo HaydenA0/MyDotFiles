@@ -11,8 +11,8 @@ import Quickshell.Widgets
 // their titles.
 //
 // The glass is frosted (niri blurs behind it, see the `bar` layer rule in
-// ~/.config/niri/config.kdl) and lit by two soft lights drifting across it,
-// in two colors picked from the current app's icon.
+// ~/.config/niri/config.kdl), tinted with the current app's icon color,
+// with light on its top and a thin bright rim.
 PanelWindow {
     id: bar
 
@@ -97,16 +97,12 @@ PanelWindow {
         return text.length > max ? text.slice(0, max - 1) + "…" : text;
     }
 
-    // Two colors from the current app's icon, distinct to the eye: its most
-    // present colorful one, and the most present of those well around the
-    // color wheel from it (a third of the way around, for an icon of one
-    // hue). Both bright and colorful enough to show through the glass.
-    readonly property color fallbackFirst: Qt.hsva(0.62, 0.6, 0.85, 1)
-    readonly property color fallbackSecond: Qt.hsva(0.83, 0.55, 0.85, 1)
-    property color first: fallbackFirst
-    property color second: fallbackSecond
-    Behavior on first { ColorAnimation { duration: 400 } }
-    Behavior on second { ColorAnimation { duration: 400 } }
+    // The glass's tint: the current app's icon's main color, the most
+    // present colorful one, kept calm enough for white text. Icons with no
+    // color, and apps with no icon, get a neutral dark one.
+    readonly property color neutral: Qt.rgba(0.08, 0.08, 0.1, 1)
+    property color tint: neutral
+    Behavior on tint { ColorAnimation { duration: 300 } }
 
     readonly property string focusedApp: focusedWindow ? focusedWindow.app : ""
 
@@ -124,7 +120,7 @@ PanelWindow {
     onVisibleChanged: sampleColors()
     onFocusedAppChanged: {
         if (iconFor(focusedApp) === "")
-            pickColors([]);
+            tint = neutral;
     }
 
     function sampleColors() {
@@ -142,48 +138,26 @@ PanelWindow {
         id: quantizer
         depth: 3
         rescaleSize: 32
-        onColorsChanged: bar.pickColors(colors)
+        onColorsChanged: bar.pickTint(colors)
     }
 
-    function hueDistance(a, b) {
-        const d = Math.abs(a - b) % 1;
-        return Math.min(d, 1 - d);
-    }
-
-    function vivid(c) {
-        return Qt.hsva(c.hsvHue, Math.min(Math.max(c.hsvSaturation, 0.45), 0.9),
-            Math.min(Math.max(c.hsvValue, 0.55), 0.95), 1);
-    }
-
-    function pickColors(colors) {
+    function pickTint(colors) {
         const colorful = [];
         for (let i = 0; i < colors.length; i++) {
             if (colors[i].a > 0.5 && colors[i].hsvSaturation >= 0.2 && colors[i].hsvHue >= 0)
                 colorful.push(colors[i]);
         }
         if (colorful.length === 0) {
-            first = fallbackFirst;
-            second = fallbackSecond;
+            tint = neutral;
             return;
         }
         // The quantizer's colors each stand for about as many pixels: a
         // color is as present as the colors of about its hue.
-        const presence = c => colorful.filter(o => hueDistance(o.hsvHue, c.hsvHue) < 0.06).length
-            * (0.3 + c.hsvSaturation);
-        const best = list => list.reduce((a, b) => presence(b) > presence(a) ? b : a);
-        const one = best(colorful);
-        const apart = colorful.filter(c => hueDistance(c.hsvHue, one.hsvHue) >= 0.12);
-        first = vivid(one);
-        second = apart.length > 0
-            ? vivid(best(apart))
-            : vivid(Qt.hsva((one.hsvHue + 1 / 3) % 1, one.hsvSaturation, one.hsvValue, 1));
-    }
-
-    // Seconds, which the lights drift with.
-    property real time: 0
-    FrameAnimation {
-        running: bar.visible
-        onTriggered: bar.time += frameTime
+        const near = (a, b) => Math.min(Math.abs(a - b) % 1, 1 - Math.abs(a - b) % 1) < 0.06;
+        const presence = c => colorful.filter(o => near(o.hsvHue, c.hsvHue)).length * (0.3 + c.hsvSaturation);
+        const main = colorful.reduce((a, b) => presence(b) > presence(a) ? b : a);
+        tint = Qt.hsva(main.hsvHue, Math.min(Math.max(main.hsvSaturation, 0.35), 0.7),
+            Math.min(Math.max(main.hsvValue, 0.35), 0.6), 1);
     }
 
     Item {
@@ -198,16 +172,12 @@ PanelWindow {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
 
-            // A faint white tint over the blur.
+            // The app's color over the blur.
             ShapePath {
                 strokeColor: "transparent"
-                fillColor: Qt.rgba(1, 1, 1, 0.05)
+                fillColor: Qt.rgba(bar.tint.r, bar.tint.g, bar.tint.b, 0.45)
                 PathRectangle { width: glass.width; height: glass.height; radius: glass.height / 2 }
             }
-            // Each light wanders on its own slow loop, the second half a
-            // turn behind the first.
-            Light { area: glass; time: bar.time; light: bar.first; phase: 0 }
-            Light { area: glass; time: bar.time; light: bar.second; phase: Math.PI }
             // Light falling on its top, and a thin bright rim.
             ShapePath {
                 strokeColor: Qt.rgba(1, 1, 1, 0.3)
@@ -269,7 +239,7 @@ PanelWindow {
                             spacing: 2
 
                             // Its app's icon, or else a dot; the focused
-                            // one bigger, with a glow in the glass's color.
+                            // one bigger, with a soft glow.
                             Item {
                                 width: 22
                                 height: parent.height
@@ -279,7 +249,7 @@ PanelWindow {
                                     width: 24
                                     height: 24
                                     radius: 12
-                                    color: Qt.rgba(bar.first.r, bar.first.g, bar.first.b, 0.35)
+                                    color: Qt.rgba(1, 1, 1, 0.18)
                                 }
                                 IconImage {
                                     visible: tab.icon !== ""
