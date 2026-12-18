@@ -1,0 +1,25 @@
+#!/bin/bash
+export XDG_CURRENT_DESKTOP=sway
+export XDG_SESSION_TYPE=wayland
+
+# On this laptop the built-in screen is wired to the Intel GPU: draw with that
+# one (the card the firmware set up, boot_vga), the others after it so their
+# ports (the NVIDIA card's DisplayPort) still work, and leave out what
+# /etc/environment sets to force NVIDIA on everything.
+first= rest=
+for card in /sys/class/drm/card[0-9]*; do
+  [[ $card == *-* ]] && continue # a connector, like card1-eDP-1
+  driver=$(basename "$(readlink "$card/device/driver")")
+  if [[ $(cat "$card/device/boot_vga" 2>/dev/null) == 1 && $driver != nvidia ]]; then
+    first=/dev/dri/${card##*/}
+  else
+    rest+=:/dev/dri/${card##*/}
+  fi
+done
+if [[ -n $first && -n $rest ]]; then
+  export WLR_DRM_DEVICES=$first$rest
+  unset GBM_BACKEND __GLX_VENDOR_LIBRARY_NAME
+fi
+
+# Sway won't start while NVIDIA's driver is loaded without this.
+exec /usr/bin/sway --unsupported-gpu "$@"
