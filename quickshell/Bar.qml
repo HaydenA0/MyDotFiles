@@ -7,11 +7,12 @@ import Quickshell.Widgets
 // A screen's bar, at its top left, hidden until wanted. Switching windows
 // shows it for a moment with the current workspace's windows: their icons,
 // and the title of the one with the focus. Holding mod shows every
-// workspace with windows, numbered, with all their titles.
+// workspace with windows, numbered (mod+that number goes there), with all
+// their titles.
 //
-// The glass is frosted (swayfx blurs behind it, see `layer_effects "bar"` in
-// ~/.config/sway/config) and lit by two soft lights drifting across it, in
-// two colors picked from the current app's icon.
+// The glass is frosted (niri blurs behind it, see the `bar` layer rule in
+// ~/.config/niri/config.kdl) and lit by two soft lights drifting across it,
+// in two colors picked from the current app's icon.
 PanelWindow {
     id: bar
 
@@ -24,14 +25,14 @@ PanelWindow {
     readonly property int hold: 1500
     readonly property int overviewDelay: 200
 
-    readonly property var workspaces: Sway.workspaces.filter(w => w.output === modelData.name)
-    readonly property var current: workspaces.find(w => w.visible) || null
-    readonly property bool hasFocus: workspaces.some(w => w.focused)
+    readonly property var workspaces: Niri.screens[modelData.name] ? Niri.screens[modelData.name].workspaces : []
+    readonly property var current: workspaces.find(w => w.current) || null
+    readonly property bool hasFocus: Niri.screens[modelData.name] ? Niri.screens[modelData.name].focused : false
     readonly property var focusedWindow: current ? current.windows.find(w => w.focused) || current.windows[0] || null : null
 
     property bool flashing: false
     property bool overviewReady: false
-    readonly property bool overview: Sway.modHeld && !Sway.shortcutUsed && overviewReady
+    readonly property bool overview: Niri.modHeld && !Niri.shortcutUsed && overviewReady
     readonly property bool wanted: (overview || flashing) && groups.length > 0
     // The workspaces it shows: the current one, or in the overview all with
     // windows.
@@ -55,7 +56,7 @@ PanelWindow {
     visible: wanted || glass.opacity > 0
 
     Connections {
-        target: Sway
+        target: Niri
         function onFocusMoved() {
             if (bar.hasFocus) {
                 bar.flashing = true;
@@ -63,7 +64,7 @@ PanelWindow {
             }
         }
         function onModHeldChanged() {
-            if (Sway.modHeld) {
+            if (Niri.modHeld) {
                 delay.restart();
             } else {
                 delay.stop();
@@ -245,7 +246,7 @@ PanelWindow {
                             width: 17
                             height: 17
                             radius: 8.5
-                            color: group.modelData.visible ? Qt.rgba(1, 1, 1, 0.9) : Qt.rgba(0, 0, 0, 0.45)
+                            color: group.modelData.current ? Qt.rgba(1, 1, 1, 0.9) : Qt.rgba(0, 0, 0, 0.45)
                         }
                         Text {
                             anchors.centerIn: parent
@@ -253,7 +254,7 @@ PanelWindow {
                             font.family: "Inter"
                             font.bold: true
                             font.pixelSize: 11
-                            color: group.modelData.visible ? "black" : "white"
+                            color: group.modelData.current ? "black" : "white"
                         }
                     }
 
@@ -262,7 +263,7 @@ PanelWindow {
                         delegate: Row {
                             id: tab
                             required property var modelData
-                            readonly property bool lit: modelData.focused && group.modelData.visible
+                            readonly property bool lit: modelData.focused && group.modelData.current
                             readonly property string icon: bar.iconFor(modelData.app)
                             height: tabs.height
                             spacing: 2

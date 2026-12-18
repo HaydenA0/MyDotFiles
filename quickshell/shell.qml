@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
 
-// The bar, one on each screen; started by sway (~/.config/sway/config).
+// The bar, one on each screen; started by niri (~/.config/niri/config.kdl).
 ShellRoot {
     Variants {
         model: Quickshell.screens
